@@ -81,3 +81,18 @@ const jobs = [
     }
 ];
 
+let currentTab = "all";
+
+const jobContainer = document.getElementById("jobContainer");
+const totalCount = document.getElementById("totalCount");
+const interviewCount = document.getElementById("interviewCount");
+const rejectedCount = document.getElementById("rejectedCount");
+const tabCount = document.getElementById("tabCount");
+const emptyMessage = document.getElementById("emptyMessage");
+
+function updateCounts() {
+    totalCount.textContent = jobs.length;
+    interviewCount.textContent = jobs.filter(j => j.status === "interview").length;
+    rejectedCount.textContent = jobs.filter(j => j.status === "rejected").length;
+}
+
