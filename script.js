@@ -96,3 +96,80 @@ function updateCounts() {
     rejectedCount.textContent = jobs.filter(j => j.status === "rejected").length;
 }
 
+function renderJobs() {
+    jobContainer.innerHTML = "";
+
+    const filtered = currentTab === "all"
+        ? jobs
+        : jobs.filter(job => job.status === currentTab);
+
+    tabCount.textContent = filtered.length + " Jobs";
+
+    if (filtered.length === 0) {
+        emptyMessage.classList.remove("hidden");
+    } else {
+        emptyMessage.classList.add("hidden");
+    }
+
+    filtered.forEach(job => {
+        const card = document.createElement("div");
+        card.className = "bg-gray-50 p-4 rounded-xl shadow";
+
+        card.innerHTML = `
+            <h3 class="text-lg font-bold">${job.companyName}</h3>
+            <p class="font-semibold">${job.position}</p>
+            <p>${job.location}</p>
+            <p>${job.type}</p>
+            <p>${job.salary}</p>
+            <p class="text-sm text-gray-600 mb-3">${job.description}</p>
+
+            <div class="flex gap-2 flex-wrap">
+                <button onclick="updateStatus(${job.id}, 'interview')" 
+                    class="bg-blue-500 text-white px-3 py-1 rounded">
+                    Interview
+                </button>
+
+                <button onclick="updateStatus(${job.id}, 'rejected')" 
+                    class="bg-red-500 text-white px-3 py-1 rounded">
+                    Rejected
+                </button>
+
+                <button onclick="deleteJob(${job.id})" 
+                    class="bg-gray-700 text-white px-3 py-1 rounded">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        jobContainer.appendChild(card);
+    });
+
+    updateCounts();
+}
+
+function updateStatus(id, status) {
+    const job = jobs.find(j => j.id === id);
+
+    if (job.status === status) {
+        job.status = "all";
+    } else {
+        job.status = status;
+    }
+
+    renderJobs();
+}
+
+function deleteJob(id) {
+    const index = jobs.findIndex(j => j.id === id);
+    jobs.splice(index, 1);
+    renderJobs();
+}
+
+document.querySelectorAll(".tabBtn").forEach(btn => {
+    btn.addEventListener("click", function () {
+        currentTab = this.dataset.tab;
+        renderJobs();
+    });
+});
+
+renderJobs();
